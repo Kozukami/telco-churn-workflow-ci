@@ -3,8 +3,6 @@ name: Workflow-CI
 on:
   push:
     branches: [ main ]
-    paths:
-      - "Workflow-CI/**"
   workflow_dispatch: {}
 
 permissions:
@@ -16,9 +14,6 @@ env:
 jobs:
   train:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: Workflow-CI
 
     steps:
       # ---- BASIC ----
@@ -29,7 +24,7 @@ jobs:
         uses: conda-incubator/setup-miniconda@v3
         with:
           activate-environment: telco-churn-ci
-          environment-file: Workflow-CI/conda.yaml
+          environment-file: conda.yaml
           auto-activate-base: false
 
       - name: Run MLflow Project (train + log)
@@ -54,8 +49,8 @@ jobs:
         with:
           name: mlflow-run-${{ github.run_id }}
           path: |
-            Workflow-CI/mlruns
-            Workflow-CI/ci_artifacts
+            mlruns
+            ci_artifacts
 
       # ---- ADVANCED: build & push Docker image untuk serving (dipakai Kriteria 4) ----
       - name: Log in to Docker Hub
@@ -73,7 +68,7 @@ jobs:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         uses: docker/build-push-action@v6
         with:
-          context: ./Workflow-CI
-          file: ./Workflow-CI/Dockerfile
+          context: .
+          file: ./Dockerfile
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/telco-churn-inference:latest
