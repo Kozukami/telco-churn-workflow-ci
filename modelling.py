@@ -34,7 +34,6 @@ def load_split(filename: str):
 
 
 def main():
-    mlflow.set_experiment("telco-churn-ci")
     mlflow.sklearn.autolog()
 
     X_train, y_train = load_split("train_balanced.csv")
