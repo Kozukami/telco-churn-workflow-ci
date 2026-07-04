@@ -1,0 +1,79 @@
+name: Workflow-CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "Workflow-CI/**"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+env:
+  MLFLOW_TRACKING_URI: file:./mlruns
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Workflow-CI
+
+    steps:
+      # ---- BASIC ----
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Miniconda
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          activate-environment: telco-churn-ci
+          environment-file: Workflow-CI/conda.yaml
+          auto-activate-base: false
+
+      - name: Run MLflow Project (train + log)
+        shell: bash -l {0}
+        run: |
+          mlflow run . --entry-point main --env-manager=local
+
+      # ---- SKILLED: simpan artefak model kembali ke repo (GitHub sebagai storage) ----
+      - name: Upload to GitHub (commit trained model artifact)
+        if: always()
+        shell: bash -l {0}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f ci_artifacts/best_model.pkl mlruns || true
+          git commit -m "ci: update trained model artifact [skip ci]" || echo "Tidak ada perubahan untuk di-commit"
+          git push || echo "Push dilewati (mis. jalan dari fork/PR tanpa izin tulis)"
+
+      - name: Upload run artifacts (workflow artifact, sebagai cadangan)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlflow-run-${{ github.run_id }}
+          path: |
+            Workflow-CI/mlruns
+            Workflow-CI/ci_artifacts
+
+      # ---- ADVANCED: build & push Docker image untuk serving (dipakai Kriteria 4) ----
+      - name: Log in to Docker Hub
+        if: env.DOCKERHUB_USERNAME != ''
+        uses: docker/login-action@v3
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build & push serving image
+        if: env.DOCKERHUB_USERNAME != ''
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Workflow-CI
+          file: ./Workflow-CI/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/telco-churn-inference:latest

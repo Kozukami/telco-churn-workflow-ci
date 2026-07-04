@@ -1,0 +1,11 @@
+name: telco-churn-ci
+
+conda_env: conda.yaml
+
+entry_points:
+  main:
+    parameters:
+      data_dir:
+        type: string
+        default: "."
+    command: "python modelling.py"
