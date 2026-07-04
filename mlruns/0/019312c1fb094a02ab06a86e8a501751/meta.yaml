@@ -1,0 +1,15 @@
+artifact_uri: file:///home/runner/work/telco-churn-workflow-ci/telco-churn-workflow-ci/mlruns/0/019312c1fb094a02ab06a86e8a501751/artifacts
+end_time: 1783143746572
+entry_point_name: ''
+experiment_id: '0'
+lifecycle_stage: active
+run_id: 019312c1fb094a02ab06a86e8a501751
+run_name: nervous-yak-353
+run_uuid: 019312c1fb094a02ab06a86e8a501751
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1783143743872
+status: 4
+tags: []
+user_id: runner

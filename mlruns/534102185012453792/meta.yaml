@@ -1,0 +1,6 @@
+artifact_location: file:///home/runner/work/telco-churn-workflow-ci/telco-churn-workflow-ci/mlruns/534102185012453792
+creation_time: 1783143746068
+experiment_id: '534102185012453792'
+last_update_time: 1783143746068
+lifecycle_stage: active
+name: telco-churn-ci
