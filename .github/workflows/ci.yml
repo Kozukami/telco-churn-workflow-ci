@@ -30,7 +30,7 @@ jobs:
       - name: Run MLflow Project (train + log)
         shell: bash -l {0}
         run: |
-          mlflow run . --entry-point main --env-manager=local
+          mlflow run . --entry-point main --env-manager=local --experiment-name telco-churn-ci
 
       # ---- SKILLED: simpan artefak model kembali ke repo (GitHub sebagai storage) ----
       - name: Upload to GitHub (commit trained model artifact)
